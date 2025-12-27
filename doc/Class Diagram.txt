@@ -1,0 +1,243 @@
+@startuml 智能招聘系统类图
+
+' 定义包结构
+package "用户管理" {
+  class 用户 {
+    - 用户ID: String
+    - 用户名: String
+    - 密码: String
+    - 邮箱: String
+    - 手机号码: String
+    - 用户类型: Enum
+    - 状态: Enum
+    - 注册时间: Date
+    + 登录(): Boolean
+    + 更新个人信息(): void
+    + 重置密码(): Boolean
+    + 获取基本信息(): UserInfo
+  }
+
+  class 招聘者 {
+    - 所属公司: String
+    - 部门信息: String
+    - 职位头衔: String
+    - 发布的职位列表: List<职位>
+    - 面试安排表: Map<Date, 面试>
+    + 发布新职位(): 职位
+    + 筛选候选人(): List<候选人>
+    + 安排面试(): 面试
+    + 生成招聘报告(): Report
+    + 职位管理操作(): void
+  }
+
+  class 求职者 {
+    - 个人简历: 简历
+    - 投递记录: List<投递申请>
+    - 技能集合: Set<技能>
+    - 搜索偏好设置: SearchPreference
+    - 教育背景: List<教育背景>
+    + 创建简历(): 简历
+    + 搜索职位(): List<职位>
+    + 投递职位(): 投递申请
+    + 跟踪申请状态(): Status
+    + 回复面试邀请(): void
+  }
+
+  class 系统管理员 {
+    - 权限级别: String
+    - 管理范围: List<String>
+    + 审核用户(): void
+    + 配置系统(): void
+    + 查看报表(): Report
+  }
+}
+
+package "核心业务" {
+  class 职位 {
+    - 职位ID: String
+    - 职位名称: String
+    - 职位描述: String
+    - 任职要求: List<Requirement>
+    - 薪资范围: SalaryRange
+    - 工作地点: String
+    - 职位分类: JobCategory
+    - 职位状态: JobStatus
+    - 发布时间: Date
+    - 截止时间: Date
+    + 验证要求完整性(): Boolean
+    + 计算简历匹配度(): Float
+    + 更新职位状态(): void
+    + 获取申请统计(): Statistics
+    + 延长截止时间(): void
+  }
+
+  class 简历 {
+    - 简历ID: String
+    - 个人信息: PersonalInfo
+    - 教育经历: List<教育背景>
+    - 工作经历: List<工作经历>
+    - 项目经验: List<项目经验>
+    - 技能列表: List<技能>
+    - 证书资质: List<证书>
+    - AI分析结果: ResumeAnalysis
+    + 解析简历内容(): StructuredData
+    + 计算完整度(): Float
+    + 导出简历文件(): File
+    + 更新简历章节(): void
+    + 获取AI分析报告(): AnalysisResult
+  }
+
+  class 投递申请 {
+    - 申请ID: String
+    - 职位ID: String
+    - 求职者ID: String
+    - 投递时间: Date
+    - 申请状态: ApplicationStatus
+    - 匹配分数: Float
+    - AI评估结果: AIEvaluation
+    - 状态时间线: List<StatusUpdate>
+    + 提交申请(): void
+    + 更新申请状态(): void
+    + 获取匹配详情(): MatchReport
+    + 撤回申请(): Boolean
+    + 添加反馈(): void
+  }
+
+  class 面试 {
+    - 面试ID: String
+    - 申请ID: String
+    - 面试时间: Date
+    - 面试类型: String
+    - 面试官: String
+    - 面试结果: String
+    - 反馈记录: String
+    + 安排面试(): void
+    + 更新结果(): void
+    + 记录反馈(): void
+  }
+}
+
+package "AI服务" {
+  class AI服务 {
+    - 服务标识: String
+    - 模型类型: ModelType
+    - 版本号: String
+    - 配置参数: AIConfig
+    - 服务状态: ServiceStatus
+    - 性能指标: PerformanceMetrics
+    + 分析简历内容(): ResumeAnalysis
+    + 职位匹配计算(): MatchResult
+    + 面试评估(): Evaluation
+    + 生成面试问题(): List<Question>
+    + 智能对话(): Response
+    + 模型训练(): Model
+  }
+
+  class 自然语言处理服务 {
+    - 解析引擎: ParserEngine
+    - 实体识别器: EntityRecognizer
+    - 情感分析器: SentimentAnalyzer
+    - 支持语言: String
+    - 识别准确率: Float
+    + 提取实体信息(): List<Entity>
+    + 解析文档结构(): DocumentStructure
+    + 计算文本相似度(): Float
+    + 文本分类(): Classification
+    + 生成文本摘要(): String
+  }
+}
+
+package "系统管理" {
+  class 系统管理 {
+    - 系统配置: SystemConfig
+    - 用户账户: Map<String, 用户>
+    - 备份计划: BackupSchedule
+    - 监控设置: MonitorSettings
+    - 系统日志: List<Log>
+    + 用户管理(): Result
+    + 系统配置(): void
+    + 执行数据备份(): BackupResult
+    + 监控系统性能(): MetricsReport
+    + 处理系统告警(): void
+  }
+
+  class 备份服务 {
+    - 备份ID: String
+    - 备份时间: Date
+    - 存储路径: String
+    - 备份类型: BackupType
+    - 备份大小: Long
+    - 备份状态: BackupStatus
+    + 安排备份计划(): void
+    + 执行备份操作(): void
+    + 恢复数据(): RestoreResult
+    + 验证备份完整性(): Boolean
+    + 清理旧备份(): void
+  }
+}
+
+' 定义值对象和枚举
+class 薪资范围 {
+  - 最低薪资: Double
+  - 最高薪资: Double
+  - 货币单位: String
+  + 验证范围(): Boolean
+}
+
+class 教育背景 {
+  - 学校名称: String
+  - 学历: String
+  - 专业: String
+  - 入学时间: Date
+  - 毕业时间: Date
+}
+
+class 工作经历 {
+  - 公司名称: String
+  - 职位: String
+  - 在职时间: String
+  - 工作描述: String
+}
+
+class 技能 {
+  - 技能名称: String
+  - 熟练程度: String
+  - 使用年限: int
+}
+
+' 定义继承关系
+用户 <|-- 招聘者
+用户 <|-- 求职者
+用户 <|-- 系统管理员
+
+' 定义组合关系
+招聘者 "1" *-- "many" 职位
+求职者 "1" *-- "1" 简历
+简历 "1" *-- "many" 教育背景
+简历 "1" *-- "many" 工作经历
+简历 "1" *-- "many" 技能
+
+职位 "1" *-- "1" 薪资范围
+职位 "1" *-- "many" 投递申请
+求职者 "1" *-- "many" 投递申请
+投递申请 "1" *-- "0..1" 面试
+
+系统管理 "1" *-- "1" 备份服务
+
+' 定义关联关系
+AI服务 --> 简历 : 分析
+AI服务 --> 职位 : 匹配
+自然语言处理服务 --> 简历 : 解析
+投递申请 --> AI服务 : 获取评分
+
+' 定义依赖关系
+招聘者 ..> AI服务 : 使用
+求职者 ..> 自然语言处理服务 : 使用
+系统管理 ..> 备份服务 : 依赖
+
+' 添加注释
+note top of 用户 : 用户基类，包含通用用户信息\n和基本操作
+note right of AI服务 : 核心AI能力提供者\n集成多种机器学习模型
+note left of 系统管理 : 负责系统运维和监控\n保障系统稳定运行
+
+@enduml
